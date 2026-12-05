@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { UserNavbar } from '../components/navigation/UserNavbar';
+import { AccountNavigation } from '../components/navigation/AccountNavigation';
 import { useUserAddresses } from '../features/addresses/hooks/useUserAddresses';
 import { useCountries, useDistricts, useStates } from '../features/addresses/hooks/useLocations';
 import { locationQueryKeys, locationService } from '../features/addresses/services/locationService';
@@ -334,11 +335,11 @@ export const UserAddressesPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
+    <div className="min-h-screen bg-canvas flex flex-col">
       <UserNavbar />
 
       {/* Main Container */}
-      <main className="flex-1 mx-auto max-w-4xl w-full px-4 sm:px-6 pt-8 pb-28 sm:pb-8 space-y-6">
+      <main className="mx-auto w-full max-w-5xl flex-1 space-y-6 px-4 pt-7 pb-28 sm:px-8 sm:pb-10 sm:pt-9">
         {/* Navigation Breadcrumb */}
         <div className="flex items-center gap-2 text-xs text-gray-500">
           <Link to="/home" className="flex items-center gap-1 hover:text-brand-600 transition-colors">
@@ -347,6 +348,7 @@ export const UserAddressesPage: React.FC = () => {
           <span>/</span>
           <span className="font-semibold text-gray-900">My Addresses</span>
         </div>
+        <AccountNavigation />
 
         {/* Global Notice Alert */}
         {notice && (
@@ -547,19 +549,23 @@ export const UserAddressesPage: React.FC = () => {
 
       {/* ── Create / Edit Address Modal ── */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-950/50 p-4 backdrop-blur-sm" onKeyDown={(event) => { if (event.key === 'Escape') setIsModalOpen(false); }}>
           <div
-            className="w-full max-w-lg rounded-3xl bg-white shadow-2xl border border-gray-100 overflow-hidden animate-slide-up flex flex-col max-h-[92vh]"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="address-dialog-title"
+            className="flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-[0_24px_80px_rgba(0,0,0,0.2)]"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4 bg-gray-50/60">
+              <div className="flex items-center justify-between border-b border-gray-100 bg-canvas px-6 py-4">
+
               <div className="flex items-center gap-2.5">
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
                   <MapPin className="h-5 w-5" />
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-gray-900">
+                  <h2 id="address-dialog-title" className="text-base font-semibold text-neutral-900">
                     {addressToEdit ? 'Edit Address' : 'Add New Address'}
                   </h2>
                   <p className="text-xs text-gray-500">
@@ -570,6 +576,8 @@ export const UserAddressesPage: React.FC = () => {
                 </div>
               </div>
               <button
+                type="button"
+                aria-label="Close address form"
                 onClick={() => setIsModalOpen(false)}
                 className="rounded-full p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
               >
@@ -610,12 +618,13 @@ export const UserAddressesPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                  <label htmlFor="address-phone" className="mb-1.5 block text-sm font-medium text-gray-700">
                     Phone Number (+91) *
                   </label>
                   <div className="flex items-center rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm shadow-input focus-within:ring-2 focus-within:ring-brand-500">
                     <span className="text-gray-500 font-mono mr-1.5 text-xs">+91</span>
                     <input
+                      id="address-phone"
                       type="tel"
                       maxLength={10}
                       placeholder="9876543210"
@@ -743,16 +752,19 @@ export const UserAddressesPage: React.FC = () => {
 
       {/* ── Delete Confirmation Dialog ── */}
       {addressToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-950/50 p-4 backdrop-blur-sm" onKeyDown={(event) => { if (event.key === 'Escape') setAddressToDelete(null); }}>
           <div
-            className="w-full max-w-md rounded-3xl bg-white shadow-2xl border border-gray-100 p-6 space-y-4 animate-slide-up"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="address-delete-title"
+            className="w-full max-w-md space-y-4 rounded-2xl border border-neutral-200 bg-white p-6 shadow-[0_24px_80px_rgba(0,0,0,0.2)]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-3 text-red-600">
               <div className="h-10 w-10 rounded-2xl bg-red-50 flex items-center justify-center">
                 <Trash2 className="h-5 w-5" />
               </div>
-              <h3 className="text-base font-bold text-gray-900">Delete Address?</h3>
+              <h3 id="address-delete-title" className="text-base font-semibold text-neutral-900">Delete Address?</h3>
             </div>
             <p className="text-xs text-gray-600 leading-relaxed">
               Are you sure you want to remove the address for{' '}

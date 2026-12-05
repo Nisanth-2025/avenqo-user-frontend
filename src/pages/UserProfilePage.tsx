@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { UserNavbar } from '../components/navigation/UserNavbar';
+import { AccountNavigation } from '../components/navigation/AccountNavigation';
 import { useUserProfile } from '../features/profile/hooks/useUserProfile';
 import { GenderType } from '../types/profile.types';
 import { Button } from '../components/ui/Button';
@@ -236,11 +237,11 @@ export const UserProfilePage: React.FC = () => {
       : profile?.firstName || profile?.username || account?.email?.split('@')[0] || 'User Profile';
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
+    <div className="min-h-screen bg-canvas flex flex-col">
       <UserNavbar />
 
       {/* Main Container */}
-      <main className="flex-1 mx-auto max-w-4xl w-full px-4 sm:px-6 pt-8 pb-28 sm:pb-8 space-y-6">
+      <main className="mx-auto w-full max-w-5xl flex-1 space-y-6 px-4 pt-7 pb-28 sm:px-8 sm:pb-10 sm:pt-9">
         {/* Navigation Breadcrumb */}
         <div className="flex items-center gap-2 text-xs text-gray-500">
           <Link to="/home" className="flex items-center gap-1 hover:text-brand-600 transition-colors">
@@ -249,11 +250,18 @@ export const UserProfilePage: React.FC = () => {
           <span>/</span>
           <span className="font-semibold text-gray-900">User Profile</span>
         </div>
+        <AccountNavigation />
 
         {/* Global Notice Alert */}
         {notice && (
           <Alert variant={notice.type} message={notice.message} onClose={() => setNotice(null)} />
         )}
+
+        <header>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-700">Your account</p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-neutral-950 sm:text-3xl">Welcome back, {displayName}</h1>
+          <p className="mt-2 text-sm text-neutral-500">Review your personal details, account security, and saved delivery addresses.</p>
+        </header>
 
         {isLoading ? (
           <div className="rounded-3xl border border-gray-200 bg-white p-8 animate-pulse space-y-6">
@@ -299,8 +307,8 @@ export const UserProfilePage: React.FC = () => {
                       type="button"
                       disabled={isSaving}
                       onClick={() => fileInputRef.current?.click()}
-                      className="absolute bottom-0 right-0 rounded-full bg-brand-600 hover:bg-brand-700 text-white p-2 shadow-md transition-colors"
-                      title="Upload photo"
+                      className="absolute bottom-0 right-0 rounded-full bg-brand-600 p-2 text-white shadow-md transition-colors hover:bg-brand-700"
+                      aria-label="Upload profile photo"
                     >
                       <Camera className="h-4 w-4" />
                     </button>
@@ -315,9 +323,9 @@ export const UserProfilePage: React.FC = () => {
 
                   {/* Name and Basic Data */}
                   <div>
-                    <h1 className="text-xl sm:text-2xl font-extrabold text-gray-900">
+                    <h2 className="text-xl font-semibold text-neutral-900 sm:text-2xl">
                       {displayName}
-                    </h1>
+                    </h2>
                     <div className="flex items-center gap-2 mt-1">
                       {profile?.username ? (
                         <span className="text-xs font-mono font-medium text-brand-600 bg-brand-50 px-2 py-0.5 rounded-full border border-brand-200">
@@ -425,12 +433,14 @@ export const UserProfilePage: React.FC = () => {
                   {editingField === 'name' ? (
                     <div className="flex-1 flex flex-col sm:flex-row items-center gap-2">
                       <Input
+                        label="First name"
                         placeholder="First name"
                         value={firstName}
                         onChange={(e) => setFirstName(e.target.value)}
                         className="py-1.5 text-xs"
                       />
                       <Input
+                        label="Last name"
                         placeholder="Last name"
                         value={lastName}
                         onChange={(e) => setLastName(e.target.value)}
@@ -477,6 +487,7 @@ export const UserProfilePage: React.FC = () => {
                   {editingField === 'username' ? (
                     <div className="flex-1 flex items-center gap-2">
                       <Input
+                        label="Username"
                         placeholder="e.g. asha.k"
                         value={username}
                         onChange={(e) => setUsername(e.target.value)}
@@ -517,6 +528,7 @@ export const UserProfilePage: React.FC = () => {
                       <div className="flex items-center rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs w-full max-w-xs shadow-input focus-within:ring-2 focus-within:ring-brand-500">
                         <span className="text-gray-500 font-mono mr-1.5">+91</span>
                         <input
+                          aria-label="Phone number"
                           type="tel"
                           maxLength={10}
                           placeholder="9876543210"
@@ -558,6 +570,7 @@ export const UserProfilePage: React.FC = () => {
                   {editingField === 'dob' ? (
                     <div className="flex-1 flex items-center gap-2">
                       <input
+                        aria-label="Date of birth"
                         type="date"
                         value={dob}
                         max={new Date().toISOString().split('T')[0]}
@@ -597,6 +610,7 @@ export const UserProfilePage: React.FC = () => {
                   {editingField === 'gender' ? (
                     <div className="flex-1 flex items-center gap-2">
                       <select
+                        aria-label="Gender"
                         value={gender}
                         onChange={(e) => setGender(e.target.value as GenderType)}
                         className="rounded-xl border border-gray-200 px-3 py-1.5 text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand-500"

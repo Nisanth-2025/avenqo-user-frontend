@@ -1,4 +1,4 @@
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useId } from 'react';
 import { clsx } from 'clsx';
 import { ChevronDown } from 'lucide-react';
 
@@ -11,48 +11,38 @@ interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
 
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(
   ({ label, error, hint, options, id, className, disabled, ...rest }, ref) => {
-    const uid = id ?? label?.toLowerCase().replace(/\s+/g, '-');
+    const generatedId = useId();
+    const uid = id ?? label?.toLowerCase().split(' ').join('-') ?? generatedId;
+    const helperId = error ? `${uid}-err` : hint ? `${uid}-hint` : undefined;
+
     return (
-      <div className="space-y-1.5">
-        {label && (
-          <label htmlFor={uid} className="block text-sm font-medium text-gray-700">
-            {label}
-          </label>
-        )}
+      <div className="flex flex-col gap-1.5">
+        {label && <label htmlFor={uid} className="block text-sm font-medium text-neutral-700">{label}</label>}
         <div className="relative">
           <select
             ref={ref}
             id={uid}
             disabled={disabled}
-            aria-invalid={!!error}
-            aria-describedby={error ? `${uid}-err` : undefined}
+            aria-invalid={Boolean(error)}
+            aria-describedby={helperId}
             className={clsx(
-              'block w-full appearance-none rounded-xl border bg-white px-4 py-2.5 pr-10 text-sm text-gray-900',
-              'shadow-input transition-colors duration-150',
-              'focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500',
-              error
-                ? 'border-red-300 focus:border-red-400 focus:ring-red-100'
-                : 'border-gray-200 hover:border-gray-300',
-              disabled && 'bg-gray-50 text-gray-400 cursor-not-allowed',
-              className
+              'block w-full appearance-none rounded-xl border bg-surface px-4 py-2.5 pr-10 text-sm text-ink',
+              'transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-0',
+              error ? 'border-red-300 focus:border-red-400 focus:ring-red-100' : 'border-line hover:border-neutral-300',
+              disabled && 'cursor-not-allowed bg-canvas text-muted',
+              className,
             )}
             {...rest}
           >
-            {options.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
+            {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
-          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400">
-            <ChevronDown className="h-4 w-4" />
-          </div>
+          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-muted"><ChevronDown className="size-4" aria-hidden="true" /></div>
         </div>
-        {error && <p id={`${uid}-err`} className="text-xs text-red-500 mt-1">{error}</p>}
-        {hint && !error && <p className="text-xs text-gray-400 mt-1">{hint}</p>}
+        {error && <p id={`${uid}-err`} className="text-xs text-red-700" role="alert">{error}</p>}
+        {hint && !error && <p id={`${uid}-hint`} className="text-xs text-muted">{hint}</p>}
       </div>
     );
-  }
+  },
 );
 
 Select.displayName = 'Select';

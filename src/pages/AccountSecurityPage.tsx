@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, KeyRound, Laptop, ShieldCheck } from 'lucide-react';
 import { UserNavbar } from '../components/navigation/UserNavbar';
+import { AccountNavigation } from '../components/navigation/AccountNavigation';
 import { Alert } from '../components/ui/Alert';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
@@ -71,9 +72,9 @@ export const AccountSecurityPage: React.FC = () => {
   const sessionError = sessionsQuery.error instanceof Error ? sessionsQuery.error.message : 'Unable to load sessions.';
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
+    <div className="min-h-screen bg-canvas flex flex-col">
       <UserNavbar />
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 pb-28 pt-8 sm:px-6 sm:pb-8">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-28 pt-7 sm:px-8 sm:pb-10 sm:pt-9">
         <div className="mb-6 flex items-center gap-2 text-xs text-gray-500">
           <Link to="/profile" className="flex items-center gap-1 hover:text-brand-600">
             <ArrowLeft className="h-3.5 w-3.5" /> Back to profile
@@ -83,6 +84,7 @@ export const AccountSecurityPage: React.FC = () => {
             {showPasswordSection && showSessionsSection ? 'Security' : showPasswordSection ? 'Password' : 'Sessions'}
           </span>
         </div>
+        <AccountNavigation />
 
         {notice && <div className="mb-5"><Alert variant={notice.type} message={notice.message} onClose={() => setNotice(null)} /></div>}
 

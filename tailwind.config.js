@@ -8,6 +8,11 @@ export default {
         display: ['"Instrument Serif"', 'Georgia', 'serif'],
       },
       colors: {
+        canvas: '#f7f8fa',
+        surface: '#ffffff',
+        ink: '#131820',
+        muted: '#667085',
+        line: '#e4e7ec',
         brand: {
           50:  '#eff6ff',
           100: '#dbeafe',
