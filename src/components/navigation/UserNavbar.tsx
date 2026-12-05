@@ -1,8 +1,19 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import {
+  KeyRound,
+  LogOut,
+  MapPin,
+  Menu,
+  Search,
+  ShieldCheck,
+  ShoppingBag,
+  ShoppingCart,
+  User,
+  X,
+} from 'lucide-react';
 import { useAuth } from '../../features/auth/hooks/useAuth';
 import { useUserProfile } from '../../features/profile/hooks/useUserProfile';
-import { Search, User, MapPin, LogOut, ShoppingBag, ShoppingCart, X, KeyRound, ShieldCheck } from 'lucide-react';
 import { useCart } from '../../features/cart/hooks/useCart';
 
 interface UserNavbarProps {
@@ -16,208 +27,236 @@ export const UserNavbar: React.FC<UserNavbarProps> = ({
   searchValue,
   showSearch = true,
 }) => {
-  const { user, logout } = useAuth();
+  const { user, isAuthenticated, logout } = useAuth();
   const { profile } = useUserProfile();
   const { data: cart } = useCart();
   const cartCount = cart?.cartItems.reduce((total, item) => total + item.quantity, 0) ?? 0;
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
-
   const [inputTerm, setInputTerm] = useState(searchValue ?? searchParams.get('q') ?? '');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (searchValue !== undefined) {
-      setInputTerm(searchValue);
-    }
+    if (searchValue !== undefined) setInputTerm(searchValue);
   }, [searchValue]);
 
   useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
+    if (location.hash === '#search') {
+      setIsMobileSearchOpen(true);
+      setIsMobileMenuOpen(false);
+    }
+  }, [location.hash]);
+
+  useEffect(() => {
+    const handlePointerDown = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setIsDropdownOpen(false);
       }
-    }
-    document.addEventListener('mousedown', handleClickOutside);
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsDropdownOpen(false);
+        setIsMobileMenuOpen(false);
+        setIsMobileSearchOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
     };
   }, []);
 
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSearchSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
     const trimmed = inputTerm.trim();
-    if (onSearch) {
-      onSearch(trimmed);
-    } else {
-      navigate(`/home?q=${encodeURIComponent(trimmed)}`);
-    }
+    if (onSearch) onSearch(trimmed);
+    else navigate(`/home?q=${encodeURIComponent(trimmed)}`);
+    setIsMobileSearchOpen(false);
     setIsMobileMenuOpen(false);
   };
 
   const handleClearSearch = () => {
     setInputTerm('');
-    if (onSearch) {
-      onSearch('');
-    } else {
-      navigate('/home');
-    }
+    if (onSearch) onSearch('');
+    else navigate('/home');
   };
 
-  const displayName =
-    profile?.firstName && profile?.lastName
-      ? `${profile.firstName} ${profile.lastName}`
-      : profile?.firstName || profile?.username || user?.email?.split('@')[0] || 'Account';
-
+  const displayName = profile?.firstName && profile?.lastName
+    ? `${profile.firstName} ${profile.lastName}`
+    : profile?.firstName || profile?.username || user?.email?.split('@')[0] || 'Account';
+  const initials = (profile?.firstName || user?.email || 'A')
+    .split(/[\s@._-]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join('');
   return (
-    <header className="sticky top-0 z-40 border-b border-neutral-200/60 bg-[#fbfaf8]/95 backdrop-blur-xl">
-      <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between gap-3 px-4 sm:h-[76px] sm:px-8">
-        <Link to="/home" className="flex min-w-0 flex-shrink-0 items-center gap-2.5 text-neutral-950">
-          <span className="flex h-10 w-10 items-center justify-center rounded-[14px] bg-[#2563EB] text-white shadow-[0_4px_12px_rgba(37,99,235,0.2)] sm:h-11 sm:w-11">
-            <ShoppingBag className="h-[21px] w-[21px]" strokeWidth={1.65} />
+    <header className="sticky top-0 z-40 border-b border-neutral-200/80 bg-white/95 backdrop-blur-xl">
+      <div className="mx-auto flex min-h-[68px] w-full max-w-6xl items-center gap-3 px-4 sm:min-h-[76px] sm:px-8">
+        <Link to="/home" className="flex shrink-0 items-center gap-2.5 text-neutral-950" aria-label="Avenquo home">
+          <span className="flex size-10 items-center justify-center rounded-xl bg-brand-600 text-white sm:size-11">
+            <ShoppingBag className="size-5 sm:size-[21px]" strokeWidth={1.65} aria-hidden="true" />
           </span>
-          <span className="flex min-w-0 flex-col">
-            <span className="truncate text-[18px] font-bold leading-none tracking-tight sm:text-[21px]">Avenquo</span>
-            <span className="mt-1 truncate text-[10px] leading-none text-neutral-500 sm:text-xs">Online marketplace</span>
+          <span className="hidden flex-col sm:flex">
+            <span className="text-[20px] font-semibold leading-none tracking-tight">Avenquo</span>
+            <span className="mt-1 text-[10px] leading-none text-neutral-500">A considered marketplace</span>
           </span>
+          <span className="text-lg font-semibold tracking-tight sm:hidden">Avenquo</span>
         </Link>
 
+        <nav aria-label="Main navigation" className="primary-nav hidden shrink-0 items-center gap-5">
+          <Link to="/home" className="text-sm font-medium text-neutral-700 transition hover:text-brand-700">Shop</Link>
+          <Link to="/home#categories" className="text-sm font-medium text-neutral-700 transition hover:text-brand-700">Categories</Link>
+          <Link to="/home#new-arrivals" className="text-sm font-medium text-neutral-700 transition hover:text-brand-700">New arrivals</Link>
+        </nav>
+
         {showSearch && (
-          <form onSubmit={handleSearchSubmit} className="relative hidden min-w-0 flex-1 sm:block">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
+          <form id="search" onSubmit={handleSearchSubmit} role="search" className="relative hidden min-w-0 flex-1 md:block">
+            <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-neutral-400" aria-hidden="true" />
+            <label htmlFor="store-search" className="sr-only">Search products and categories</label>
             <input
-              type="text"
+              id="store-search"
+              type="search"
               value={inputTerm}
-              onChange={(e) => setInputTerm(e.target.value)}
-              placeholder="Search..."
-              className="w-full rounded-full border-0 bg-[#efece8] py-2 pl-10 pr-10 text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-brand-300"
+              onChange={(event) => setInputTerm(event.target.value)}
+              placeholder="Search the marketplace"
+              className="h-11 w-full rounded-full border border-neutral-200 bg-canvas pl-11 pr-11 text-sm text-neutral-900 placeholder:text-neutral-500 transition focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200"
             />
             {inputTerm && (
-              <button
-                type="button"
-                onClick={handleClearSearch}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-700"
-                aria-label="Clear search"
-              >
-                <X className="h-3.5 w-3.5" />
+              <button type="button" onClick={handleClearSearch} className="absolute right-3 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-neutral-500 hover:bg-neutral-200" aria-label="Clear search">
+                <X className="size-4" aria-hidden="true" />
               </button>
             )}
           </form>
         )}
 
-        <div className="flex items-center gap-2">
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
           <Link
             to="/cart"
             aria-label={cartCount > 0 ? `Cart, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}` : 'Cart'}
-            className="relative hidden size-10 shrink-0 items-center justify-center rounded-full border border-neutral-200/70 bg-white text-neutral-600 transition hover:bg-blue-50 hover:text-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 sm:flex"
+            className="relative flex size-10 items-center justify-center rounded-full text-neutral-700 transition hover:bg-[#f1f3f5] hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
           >
-            <ShoppingCart className="size-5" strokeWidth={1.7} />
-            {cartCount > 0 && (
-              <span aria-hidden="true" className="absolute -right-1 -top-1 min-w-4 rounded-full bg-[#2563EB] px-1 text-center text-[9px] font-bold leading-4 text-white">
-                {cartCount > 99 ? '99+' : cartCount}
-              </span>
-            )}
+            <ShoppingCart className="size-5" strokeWidth={1.7} aria-hidden="true" />
+            {cartCount > 0 && <span aria-hidden="true" className="absolute right-0 top-0 min-w-4 rounded-full bg-brand-600 px-1 text-center text-[9px] font-bold leading-4 text-white">{cartCount > 99 ? '99+' : cartCount}</span>}
           </Link>
-          <div className="relative" ref={dropdownRef}>
-            <button
-              type="button"
-              onClick={() => setIsDropdownOpen((prev) => !prev)}
-              aria-expanded={isDropdownOpen}
-              aria-label={`Open ${displayName} account menu`}
-              className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-neutral-200/70 bg-[#f0efed] text-neutral-800 transition hover:bg-neutral-200/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2"
-            >
-              <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full text-xs text-neutral-700">
-                {profile?.imageUrl ? (
-                  <img src={profile.imageUrl} alt="" className="h-full w-full object-cover" />
-                ) : (
-                  <User className="h-5 w-5" strokeWidth={1.6} />
-                )}
-              </span>
-            </button>
-
-            {isDropdownOpen && (
-              <div className="absolute right-0 z-50 mt-2 w-64 rounded-2xl border border-neutral-200/80 bg-white p-2 shadow-[0_16px_44px_rgba(0,0,0,0.14)]">
-                <div className="px-3 py-2">
-                  <p className="truncate text-sm text-neutral-900">{displayName}</p>
-                  <p className="truncate text-xs text-neutral-500">{user?.email}</p>
-                </div>
-                <div className="my-1 border-t border-neutral-100" />
-                <Link
-                  to="/profile"
-                  onClick={() => setIsDropdownOpen(false)}
-                  className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-neutral-800 hover:bg-neutral-50"
-                >
-                  <User className="h-4 w-4 text-neutral-500" strokeWidth={1.5} />
-                  Profile
-                </Link>
-                <Link
-                  to="/addresses"
-                  onClick={() => setIsDropdownOpen(false)}
-                  className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-neutral-800 hover:bg-neutral-50"
-                >
-                  <MapPin className="h-4 w-4 text-neutral-500" strokeWidth={1.5} />
-                  Addresses
-                </Link>
-                <Link
-                  to="/security/password"
-                  onClick={() => setIsDropdownOpen(false)}
-                  className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-neutral-800 hover:bg-neutral-50"
-                >
-                  <KeyRound className="h-4 w-4 text-neutral-500" strokeWidth={1.5} />
-                  Password
-                </Link>
-                <Link
-                  to="/security/sessions"
-                  onClick={() => setIsDropdownOpen(false)}
-                  className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-neutral-800 hover:bg-neutral-50"
-                >
-                  <ShieldCheck className="h-4 w-4 text-neutral-500" strokeWidth={1.5} />
-                  Sessions
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsDropdownOpen(false);
-                    logout();
-                  }}
-                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-neutral-800 hover:bg-neutral-50"
-                >
-                  <LogOut className="h-4 w-4 text-neutral-500" strokeWidth={1.5} />
-                  Log out
-                </button>
-              </div>
-            )}
-          </div>
 
           {showSearch && (
             <button
               type="button"
-              onClick={() => setIsMobileMenuOpen((prev) => !prev)}
-              className="flex h-9 w-9 items-center justify-center rounded-full text-neutral-600 hover:bg-black/[0.04] sm:hidden"
-              aria-label="Toggle search"
+              onClick={() => { setIsMobileSearchOpen((open) => !open); setIsMobileMenuOpen(false); }}
+              aria-expanded={isMobileSearchOpen}
+              aria-label={isMobileSearchOpen ? 'Close search' : 'Open search'}
+              className="flex size-10 items-center justify-center rounded-full text-neutral-700 transition hover:bg-[#f1f3f5] hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 md:hidden"
             >
-              {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Search className="h-5 w-5" />}
+              {isMobileSearchOpen ? <X className="size-5" aria-hidden="true" /> : <Search className="size-5" aria-hidden="true" />}
             </button>
           )}
+
+          {isAuthenticated ? (
+            <div className="relative" ref={dropdownRef}>
+              <button
+                type="button"
+                onClick={() => setIsDropdownOpen((open) => !open)}
+                aria-expanded={isDropdownOpen}
+                aria-haspopup="true"
+                aria-controls="account-menu"
+                aria-label={`Open ${displayName} account menu`}
+                className="flex size-10 items-center justify-center overflow-hidden rounded-full border border-neutral-200 bg-[#f1f3f5] text-sm font-semibold text-neutral-800 transition hover:border-brand-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+              >
+                {profile?.imageUrl ? <img src={profile.imageUrl} alt="" className="size-full object-cover" /> : initials}
+              </button>
+              {isDropdownOpen && (
+                <div id="account-menu" className="absolute right-0 z-50 mt-2 w-64 rounded-2xl border border-neutral-200 bg-white p-2 shadow-[0_16px_44px_rgba(0,0,0,0.14)]">
+                  <div className="px-3 py-2">
+                    <p className="truncate text-sm font-semibold text-neutral-900">{displayName}</p>
+                    <p className="truncate text-xs text-neutral-500">{user?.email}</p>
+                  </div>
+                  <div className="my-1 border-t border-neutral-100" />
+                  <AccountLink to="/profile" onClick={() => setIsDropdownOpen(false)} icon={<User aria-hidden="true" />}>Profile</AccountLink>
+                  <AccountLink to="/addresses" onClick={() => setIsDropdownOpen(false)} icon={<MapPin aria-hidden="true" />}>Addresses</AccountLink>
+                  <AccountLink to="/security/password" onClick={() => setIsDropdownOpen(false)} icon={<KeyRound aria-hidden="true" />}>Password</AccountLink>
+                  <AccountLink to="/security/sessions" onClick={() => setIsDropdownOpen(false)} icon={<ShieldCheck aria-hidden="true" />}>Sessions</AccountLink>
+                  <button
+                    type="button"
+                    onClick={() => { setIsDropdownOpen(false); logout(); navigate('/home', { replace: true }); }}
+                    className="flex min-h-10 w-full items-center gap-2.5 rounded-xl px-3 text-left text-sm text-neutral-700 transition hover:bg-canvas hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                  >
+                    <LogOut className="size-4 text-neutral-500" strokeWidth={1.6} aria-hidden="true" /> Log out
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <Link to="/auth" state={{ from: { pathname: location.pathname, search: location.search, hash: location.hash } }} className="hidden min-h-10 items-center justify-center rounded-full bg-brand-600 px-4 text-sm font-semibold text-white transition hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 sm:inline-flex">
+              Sign in
+            </Link>
+          )}
+
+          <button
+            type="button"
+            onClick={() => { setIsMobileMenuOpen((open) => !open); setIsMobileSearchOpen(false); }}
+            aria-expanded={isMobileMenuOpen}
+            aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            className="mobile-menu-toggle flex size-10 items-center justify-center rounded-full text-neutral-700 transition hover:bg-[#f1f3f5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+          >
+            {isMobileMenuOpen ? <X className="size-5" aria-hidden="true" /> : <Menu className="size-5" aria-hidden="true" />}
+          </button>
         </div>
       </div>
 
-      {showSearch && isMobileMenuOpen && (
-        <div className="border-t border-neutral-200/70 px-5 py-3 sm:hidden">
-          <form onSubmit={handleSearchSubmit} className="relative">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
+      {showSearch && isMobileSearchOpen && (
+        <div className="border-t border-neutral-200 px-4 py-3 md:hidden">
+          <form onSubmit={handleSearchSubmit} role="search" className="relative mx-auto max-w-6xl">
+            <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-neutral-400" aria-hidden="true" />
+            <label htmlFor="store-search-mobile" className="sr-only">Search products and categories</label>
             <input
-              type="text"
+              id="store-search-mobile"
+              type="search"
               value={inputTerm}
-              onChange={(e) => setInputTerm(e.target.value)}
-              placeholder="Search..."
-              className="w-full rounded-full border-0 bg-[#efece8] py-2.5 pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-brand-300"
+              onChange={(event) => setInputTerm(event.target.value)}
+              placeholder="Search the marketplace"
+              className="h-11 w-full rounded-full border border-neutral-200 bg-canvas pl-11 pr-4 text-sm text-neutral-900 placeholder:text-neutral-500 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200"
             />
           </form>
         </div>
       )}
+
+      {isMobileMenuOpen && (
+        <nav aria-label="Mobile navigation" className="mobile-nav-panel border-t border-neutral-200 bg-white px-4 py-3">
+          <div className="mx-auto flex max-w-6xl flex-col gap-1">
+            <MobileNavLink to="/home" onClick={() => setIsMobileMenuOpen(false)}>Shop all</MobileNavLink>
+            <MobileNavLink to="/home#categories" onClick={() => setIsMobileMenuOpen(false)}>Browse categories</MobileNavLink>
+            <MobileNavLink to="/home#new-arrivals" onClick={() => setIsMobileMenuOpen(false)}>New arrivals</MobileNavLink>
+            {isAuthenticated ? (
+              <>
+                <MobileNavLink to="/profile" onClick={() => setIsMobileMenuOpen(false)}>My profile</MobileNavLink>
+                <MobileNavLink to="/addresses" onClick={() => setIsMobileMenuOpen(false)}>Addresses</MobileNavLink>
+              </>
+            ) : (
+              <MobileNavLink to="/auth" onClick={() => setIsMobileMenuOpen(false)}>Sign in or create an account</MobileNavLink>
+            )}
+          </div>
+        </nav>
+      )}
     </header>
   );
 };
+
+function AccountLink({ to, onClick, icon, children }: { to: string; onClick: () => void; icon: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <Link to={to} onClick={onClick} className="flex min-h-10 items-center gap-2.5 rounded-xl px-3 text-sm text-neutral-700 transition hover:bg-canvas hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+      <span className="flex size-4 items-center justify-center text-neutral-500 [&>svg]:size-4">{icon}</span>
+      {children}
+    </Link>
+  );
+}
+
+function MobileNavLink({ to, onClick, children }: { to: string; onClick: () => void; children: React.ReactNode }) {
+  return <Link to={to} onClick={onClick} className="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-neutral-700 transition hover:bg-canvas hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{children}</Link>;
+}

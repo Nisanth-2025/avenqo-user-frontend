@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -26,32 +26,32 @@ const emailSchema = z.object({
 
 type EmailForm = z.infer<typeof emailSchema>;
 
-/* ─────────────── Animated background blobs ─────────────── */
+type AuthNavigationState = {
+  from?: { pathname?: string; search?: string; hash?: string };
+  pendingCartAction?: { productId: number; quantity: number };
+};
+
 const BackgroundDecor: React.FC = () => (
-  <div className="fixed inset-0 -z-10 overflow-hidden">
-    {/* Base gradient */}
-    <div className="absolute inset-0 bg-gradient-to-br from-violet-50 via-white to-purple-50" />
-
-    {/* Animated gradient mesh blobs */}
-    <div className="absolute -top-40 -right-40 h-[600px] w-[600px] rounded-full bg-gradient-to-br from-brand-200/40 to-purple-200/30 blur-3xl animate-float" />
-    <div className="absolute -bottom-40 -left-40 h-[500px] w-[500px] rounded-full bg-gradient-to-tr from-blue-100/40 to-brand-100/30 blur-3xl animate-float" style={{ animationDelay: '-3s' }} />
-    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[400px] w-[400px] rounded-full bg-gradient-to-r from-brand-100/20 to-fuchsia-100/20 blur-3xl animate-pulse-slow" />
-
-    {/* Subtle dot pattern overlay */}
-    <div
-      className="absolute inset-0 opacity-[0.03]"
-      style={{
-        backgroundImage: 'radial-gradient(circle, #7c3aed 1px, transparent 1px)',
-        backgroundSize: '24px 24px',
-      }}
-    />
-  </div>
+  <div className="fixed inset-0 -z-10 bg-canvas" aria-hidden="true" />
 );
 
 /* ─────────────── Main Auth Page ─────────────── */
 const AuthPage: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { loginWithTokens } = useAuth();
+  const completeSignIn = useCallback(() => {
+    const redirectState = location.state as AuthNavigationState | null;
+    const from = redirectState?.from;
+    const safePath = from?.pathname?.startsWith('/') && !from.pathname.startsWith('//') && from.pathname !== '/auth'
+      ? `${from.pathname}${from.search ?? ''}${from.hash ?? ''}`
+      : '/home';
+    const action = redirectState?.pendingCartAction;
+    const pendingCartAction = action && Number.isSafeInteger(action.productId) && action.productId > 0 && Number.isSafeInteger(action.quantity) && action.quantity > 0
+      ? { pendingCartAction: action }
+      : undefined;
+    navigate(safePath, { replace: true, state: pendingCartAction });
+  }, [location.state, navigate]);
 
   const [mode, setMode] = useState<AuthMode>('signin');
   const [step, setStep] = useState<AuthStep>('email');
@@ -137,14 +137,14 @@ const AuthPage: React.FC = () => {
     try {
       const tokens = await authService.passwordLogin({ email: normalizedEmail, password });
       loginWithTokens(tokens);
-      navigate('/home', { replace: true });
+      completeSignIn();
     } catch (err) {
       const msg = err instanceof ApiClientError ? err.message : 'Sign in failed';
       setAlert({ type: 'error', message: msg });
     } finally {
       setIsSubmitting(false);
     }
-  }, [password, loginWithTokens, navigate]);
+  }, [password, loginWithTokens, completeSignIn]);
 
   /* ── verify OTP ── */
   const onVerifyOtp = useCallback(async () => {
@@ -165,7 +165,7 @@ const AuthPage: React.FC = () => {
       } else {
         const tokens = await authService.verifySignInOtp({ email: normalizedEmail, otp: cleanOtp });
         loginWithTokens(tokens);
-        navigate('/home', { replace: true });
+        completeSignIn();
       }
     } catch (err) {
       const msg = err instanceof ApiClientError ? err.message : 'Verification failed';
@@ -174,7 +174,7 @@ const AuthPage: React.FC = () => {
     } finally {
       setIsSubmitting(false);
     }
-  }, [otp, mode, email, loginWithTokens, navigate, resetTimers, resetForm]);
+  }, [otp, mode, email, loginWithTokens, completeSignIn, resetTimers, resetForm]);
 
   /* ── resend OTP ── */
   const onResend = useCallback(async () => {
@@ -204,13 +204,16 @@ const AuthPage: React.FC = () => {
   const isSignin = mode === 'signin';
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center px-4 py-12 sm:px-6">
+    <div className="relative flex min-h-screen items-center justify-center px-4 py-16 sm:px-6">
       <BackgroundDecor />
+      <Link to="/home" className="absolute left-4 top-5 inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-neutral-600 transition hover:bg-white hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 sm:left-8">
+        <ArrowLeft className="size-4" aria-hidden="true" /> Continue browsing
+      </Link>
 
       <div className="w-full max-w-md animate-fade-in">
         {/* ── Logo ── */}
         <div className="mb-8 text-center">
-          <div className="inline-flex items-center justify-center h-14 w-14 rounded-2xl bg-[#2563EB] shadow-lg shadow-blue-500/25 mb-4">
+          <div className="mb-4 inline-flex size-14 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-sm">
             <Sparkles className="h-7 w-7 text-white" />
           </div>
           <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Avenquo</h1>
@@ -218,7 +221,7 @@ const AuthPage: React.FC = () => {
         </div>
 
         {/* ── Card ── */}
-        <div className="rounded-2xl border border-white/60 bg-white/70 backdrop-blur-xl shadow-glass p-6 sm:p-8">
+        <div className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-[0_18px_48px_rgba(17,24,39,0.08)] sm:p-8">
           {step === 'email' ? (
             /* ═══════════ EMAIL STEP ═══════════ */
             <div className="animate-slide-up" key={`email-${mode}`}>
@@ -311,10 +314,8 @@ const AuthPage: React.FC = () => {
                 </Button>
               </form>
 
-              <p className="mt-6 text-center text-xs text-gray-400">
-                By continuing, you agree to our{' '}
-                <span className="text-brand-600 hover:underline cursor-pointer">Terms</span> &{' '}
-                <span className="text-brand-600 hover:underline cursor-pointer">Privacy Policy</span>
+              <p className="mt-6 text-center text-xs leading-relaxed text-neutral-500">
+                By continuing, you agree to our Terms &amp; Privacy Policy.
               </p>
             </div>
           ) : (
@@ -406,10 +407,6 @@ const AuthPage: React.FC = () => {
           )}
         </div>
 
-        {/* Footer */}
-        <p className="mt-6 text-center text-xs text-gray-400">
-          © {new Date().getFullYear()} Avenquo · All rights reserved
-        </p>
       </div>
     </div>
   );

@@ -10,33 +10,21 @@ export interface AlertProps {
   onClose?: () => void;
 }
 
-export const Alert: React.FC<AlertProps> = ({
-  type,
-  variant,
-  message,
-  onDismiss,
-  onClose,
-}) => {
+export const Alert: React.FC<AlertProps> = ({ type, variant, message, onDismiss, onClose }) => {
   const alertType = type || variant || 'info';
-  const dismissFn = onDismiss || onClose;
-
+  const dismiss = onDismiss || onClose;
   const styles = {
-    success: { bg: 'bg-blue-50 border-blue-200', text: 'text-blue-800', Icon: CheckCircle2 },
-    error: { bg: 'bg-red-50 border-red-200', text: 'text-red-700', Icon: AlertCircle },
-    info: { bg: 'bg-blue-50 border-blue-200', text: 'text-blue-700', Icon: Info },
+    success: { surface: 'border-brand-200 bg-brand-50', text: 'text-brand-800', Icon: CheckCircle2 },
+    error: { surface: 'border-red-200 bg-red-50', text: 'text-red-800', Icon: AlertCircle },
+    info: { surface: 'border-brand-200 bg-brand-50', text: 'text-brand-800', Icon: Info },
   };
-
-  const { bg, text, Icon } = styles[alertType];
+  const { surface, text, Icon } = styles[alertType];
 
   return (
-    <div className={clsx('flex items-start gap-3 rounded-xl border px-4 py-3 animate-slide-up', bg)}>
-      <Icon className={clsx('h-5 w-5 flex-shrink-0 mt-0.5', text)} />
-      <p className={clsx('flex-1 text-sm font-medium', text)}>{message}</p>
-      {dismissFn && (
-        <button onClick={dismissFn} className={clsx('flex-shrink-0 p-0.5 rounded-lg hover:bg-black/5', text)}>
-          <X className="h-4 w-4" />
-        </button>
-      )}
+    <div className={clsx('flex items-start gap-3 rounded-xl border px-4 py-3', surface)} role={alertType === 'error' ? 'alert' : 'status'} aria-live={alertType === 'error' ? 'assertive' : 'polite'} aria-atomic="true">
+      <Icon className={clsx('mt-0.5 size-5 shrink-0', text)} aria-hidden="true" />
+      <p className={clsx('flex-1 text-sm font-medium leading-relaxed', text)}>{message}</p>
+      {dismiss && <button type="button" onClick={dismiss} aria-label="Dismiss message" className={clsx('flex size-7 shrink-0 items-center justify-center rounded-lg hover:bg-black/5', text)}><X className="size-4" aria-hidden="true" /></button>}
     </div>
   );
 };

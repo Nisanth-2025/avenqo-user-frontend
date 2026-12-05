@@ -1,17 +1,20 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { profileService } from '../services/profileService';
 import { GenderType } from '../../../types/profile.types';
+import { useAuth } from '../../auth/hooks/useAuth';
 
 export const USER_PROFILE_QUERY_KEY = ['user', 'profile'];
 export const USER_ACCOUNT_QUERY_KEY = ['user', 'account'];
 
 export function useUserProfile() {
   const queryClient = useQueryClient();
+  const { isAuthenticated } = useAuth();
 
   // Profile data
   const profileQuery = useQuery({
     queryKey: USER_PROFILE_QUERY_KEY,
     queryFn: () => profileService.getProfile(),
+    enabled: isAuthenticated,
     staleTime: 60_000,
   });
 
@@ -19,6 +22,7 @@ export function useUserProfile() {
   const accountQuery = useQuery({
     queryKey: USER_ACCOUNT_QUERY_KEY,
     queryFn: () => profileService.getAccount(),
+    enabled: isAuthenticated,
     staleTime: 60_000,
   });
 

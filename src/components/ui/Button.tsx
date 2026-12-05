@@ -23,41 +23,26 @@ export const Button: React.FC<ButtonProps> = ({
   ...props
 }) => {
   const isBusy = isLoading || loading;
-
-  const base =
-    'inline-flex items-center justify-center font-medium rounded-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
-
+  const base = 'inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 active:translate-y-px motion-reduce:transition-none';
   const variants = {
-    primary:
-      'border border-[#2563EB] bg-[#2563EB] text-white hover:bg-blue-700 focus:ring-brand-500 shadow-[0_5px_14px_rgba(37,99,235,0.18)] active:scale-[0.98]',
-    secondary:
-      'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 focus:ring-brand-500 shadow-input',
-    ghost: 'text-gray-600 hover:text-gray-900 hover:bg-gray-100 focus:ring-gray-400',
+    primary: 'border border-brand-600 bg-brand-600 text-white hover:border-brand-700 hover:bg-brand-700',
+    secondary: 'border border-line bg-surface text-ink shadow-input hover:bg-canvas',
+    ghost: 'text-muted hover:bg-canvas hover:text-ink',
   };
-
   const sizes = {
-    sm: 'px-3.5 py-2 text-sm gap-1.5',
-    md: 'px-5 py-2.5 text-sm gap-2',
-    lg: 'px-6 py-3 text-base gap-2',
+    sm: 'min-h-9 px-3.5 py-2 text-sm',
+    md: 'min-h-10 px-5 py-2.5 text-sm',
+    lg: 'min-h-12 px-6 py-3 text-base',
   };
 
   return (
     <button
-      className={twMerge(
-        clsx(base, variants[variant], sizes[size], fullWidth && 'w-full'),
-        className,
-      )}
+      className={twMerge(clsx(base, variants[variant], sizes[size], fullWidth && 'w-full'), className)}
       disabled={disabled || isBusy}
+      aria-busy={isBusy || undefined}
       {...props}
     >
-      {isBusy ? (
-        <>
-          <Loader2 className="h-4 w-4 animate-spin" />
-          <span>Please wait…</span>
-        </>
-      ) : (
-        children
-      )}
+      {isBusy ? <><Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /><span>Please wait…</span></> : children}
     </button>
   );
 };

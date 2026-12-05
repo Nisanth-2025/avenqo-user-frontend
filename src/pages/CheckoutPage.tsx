@@ -222,7 +222,7 @@ export const CheckoutPage: React.FC = () => {
 
   if (confirmedOrder) {
     return (
-      <div className="min-h-screen bg-[#fbfaf8] text-neutral-950">
+      <div className="min-h-screen bg-canvas text-neutral-950">
         <UserNavbar showSearch={false} />
         <CheckoutSuccess orderNumber={confirmedOrder.orderNumber} totalAmount={confirmedOrder.totalAmount} />
       </div>
@@ -231,7 +231,7 @@ export const CheckoutPage: React.FC = () => {
 
   if (cartQuery.isError && !cart) {
     return (
-      <div className="min-h-screen bg-[#fbfaf8] text-neutral-950">
+      <div className="min-h-screen bg-canvas text-neutral-950">
         <UserNavbar showSearch={false} />
         <main className="mx-auto max-w-3xl px-4 py-12 sm:px-8">
           <div className="rounded-3xl border border-red-100 bg-white p-6 text-center shadow-sm" role="alert">
@@ -249,7 +249,7 @@ export const CheckoutPage: React.FC = () => {
 
   if (!cartQuery.isPending && cartItems.length === 0) {
     return (
-      <div className="min-h-screen bg-[#fbfaf8] text-neutral-950">
+      <div className="min-h-screen bg-canvas text-neutral-950">
         <UserNavbar showSearch={false} />
         <main className="mx-auto max-w-5xl px-4 py-8 sm:px-8">
           <CartEmptyState />
@@ -270,7 +270,7 @@ export const CheckoutPage: React.FC = () => {
       : 'Place order & pay securely';
 
   return (
-    <div className="min-h-screen bg-[#fbfaf8] text-neutral-950">
+    <div className="min-h-screen bg-canvas text-neutral-950">
       <UserNavbar showSearch={false} />
       <main className="mx-auto w-full max-w-6xl px-4 pb-36 pt-6 sm:px-8 sm:pb-14 sm:pt-9">
         <Link to="/cart" className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-500 transition hover:text-[#2563EB] focus-visible:outline-none focus-visible:underline">
@@ -375,7 +375,7 @@ export const CheckoutPage: React.FC = () => {
                   />
                 ))
               ) : (
-                <div className="rounded-2xl border border-dashed border-neutral-300 bg-[#fbfaf8] px-4 py-6 text-center">
+                <div className="rounded-2xl border border-dashed border-neutral-300 bg-canvas px-4 py-6 text-center">
                   <MapPin className="mx-auto size-6 text-neutral-400" aria-hidden="true" />
                   <p className="mt-2 text-sm font-semibold text-neutral-800">Add a delivery address</p>
                   <p className="mt-1 text-xs text-neutral-500">Checkout uses one of your saved addresses.</p>
@@ -386,7 +386,7 @@ export const CheckoutPage: React.FC = () => {
               )}
             </div>
 
-            <div className="mt-5 flex items-start gap-2 rounded-2xl bg-[#fbfaf8] p-3 text-[11px] leading-relaxed text-neutral-500">
+            <div className="mt-5 flex items-start gap-2 rounded-2xl bg-canvas p-3 text-[11px] leading-relaxed text-neutral-500">
               <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-[#2563EB]" aria-hidden="true" />
               The selected address is verified by Avenquo and saved as an order snapshot.
             </div>

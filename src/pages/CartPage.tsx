@@ -50,9 +50,9 @@ export const CartPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#fbfaf8] text-neutral-950">
+    <div className="min-h-screen bg-canvas text-neutral-950">
       <UserNavbar showSearch={false} />
-      <main className="mx-auto w-full max-w-5xl px-4 pb-32 pt-6 sm:px-8 sm:pb-12 sm:pt-10">
+      <main className="mx-auto w-full max-w-6xl px-4 pb-32 pt-7 sm:px-8 sm:pb-14 sm:pt-10">
         <div className="mb-6 flex items-end justify-between gap-3 sm:mb-8">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#2563EB]">Your selection</p>
